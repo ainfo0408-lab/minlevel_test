@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>일반계 고등학교 교육과정 편성 · 단원 네트워크</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --panel:#ffffff; --panel-2:#eef1f8;
+    --ink:#1a2233; --ink-soft:#55617a; --ink-faint:#8791a8;
+    --line:#d3dae8; --line-soft:#e7ebf3; --accent:#2f56d6;
+    --shadow:0 1px 2px rgba(20,30,60,.06),0 8px 26px rgba(20,30,60,.06);
+    --g1:#3b82f6; --g2:#8b5cf6; --g3:#0d9488;
+    --국어:#e5484d; --수학:#2f6bff; --영어:#0e9aa0; --한국사:#b0611a; --사회:#f0900e;
+    --과학:#8b5cf6; --정보:#0ea5e9; --체육:#16a34a; --예술:#ec4899; --제2외국어:#64748b; --교양:#9a6a12;
+  }
+  @media (prefers-color-scheme:dark){:root{
+    --bg:#0d1120; --panel:#141a2b; --panel-2:#1b2338;
+    --ink:#e8ecf6; --ink-soft:#a5afc7; --ink-faint:#6b7590;
+    --line:#2a3350; --line-soft:#202840; --accent:#7290ff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+    --g1:#60a5fa; --g2:#a78bfa; --g3:#2dd4bf;
+    --국어:#ff6b70; --수학:#5b8bff; --영어:#22c1c8; --한국사:#d98a45; --사회:#ffab3d;
+    --과학:#a78bfa; --정보:#38bdf8; --체육:#3fbf6a; --예술:#f472b6; --제2외국어:#94a3b8; --교양:#c79235;
+  }}
+  :root[data-theme="dark"]{--bg:#0d1120;--panel:#141a2b;--panel-2:#1b2338;--ink:#e8ecf6;--ink-soft:#a5afc7;--ink-faint:#6b7590;--line:#2a3350;--line-soft:#202840;--accent:#7290ff;--shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);--g1:#60a5fa;--g2:#a78bfa;--g3:#2dd4bf;--국어:#ff6b70;--수학:#5b8bff;--영어:#22c1c8;--한국사:#d98a45;--사회:#ffab3d;--과학:#a78bfa;--정보:#38bdf8;--체육:#3fbf6a;--예술:#f472b6;--제2외국어:#94a3b8;--교양:#c79235;}
+  :root[data-theme="light"]{--bg:#f4f6fb;--panel:#fff;--panel-2:#eef1f8;--ink:#1a2233;--ink-soft:#55617a;--ink-faint:#8791a8;--line:#d3dae8;--line-soft:#e7ebf3;--accent:#2f56d6;--shadow:0 1px 2px rgba(20,30,60,.06),0 8px 26px rgba(20,30,60,.06);--g1:#3b82f6;--g2:#8b5cf6;--g3:#0d9488;--국어:#e5484d;--수학:#2f6bff;--영어:#0e9aa0;--한국사:#b0611a;--사회:#f0900e;--과학:#8b5cf6;--정보:#0ea5e9;--체육:#16a34a;--예술:#ec4899;--제2외국어:#64748b;--교양:#9a6a12;}
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;}
+  body{background:var(--bg);color:var(--ink);font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,"Apple SD Gothic Neo",system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+  .app{display:flex;flex-direction:column;height:100vh;}
+
+  header.bar{padding:14px 22px 12px;background:var(--panel);border-bottom:1px solid var(--line-soft);}
+  header.bar h1{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:0 0 3px;}
+  header.bar .sub{font-size:12.5px;color:var(--ink-soft);}
+  header.bar .sub b{color:var(--수학);font-weight:700;}
+
+  .controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 22px;background:var(--panel);border-bottom:1px solid var(--line-soft);}
+  .chipbtn{font:inherit;font-size:12.5px;font-weight:650;padding:5px 12px;border-radius:999px;cursor:pointer;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;transition:background .14s,color .14s,border-color .14s;}
+  .chipbtn .dot{width:8px;height:8px;border-radius:50%;background:var(--c,var(--accent));}
+  .chipbtn[aria-pressed="true"]{color:#fff;background:var(--c,var(--accent));border-color:transparent;}
+  .chipbtn.plain[aria-pressed="true"]{background:var(--ink);color:var(--bg);}
+  .toggle{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;user-select:none;}
+  .toggle input{accent-color:var(--accent);width:15px;height:15px;}
+
+  .scroll{flex:1;min-height:0;overflow:auto;padding:0 0 40px;}
+  .grid{display:grid;grid-template-columns:96px repeat(6,minmax(146px,1fr));min-width:960px;}
+  .cell{border-right:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:7px 8px;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;}
+
+  .hcell{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 6px;text-align:center;}
+  .hcell .g{font-size:11px;font-weight:800;letter-spacing:.03em;}
+  .hcell .s{font-size:12.5px;font-weight:700;color:var(--ink);margin-top:1px;}
+  .hcell.g1 .g{color:var(--g1);} .hcell.g2 .g{color:var(--g2);} .hcell.g3 .g{color:var(--g3);}
+  .hcell.g1{box-shadow:inset 0 3px 0 var(--g1);} .hcell.g2{box-shadow:inset 0 3px 0 var(--g2);} .hcell.g3{box-shadow:inset 0 3px 0 var(--g3);}
+  .corner{position:sticky;top:0;left:0;z-index:4;background:var(--panel);border-bottom:1px solid var(--line);border-right:1px solid var(--line);}
+
+  .rowlab{position:sticky;left:0;z-index:2;background:var(--panel);border-right:1px solid var(--line);border-bottom:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:750;}
+  .rowlab .bar{width:4px;align-self:stretch;border-radius:3px;background:var(--gc);margin:6px 0;}
+
+  .chip{font-size:11.5px;font-weight:600;line-height:1.2;padding:3px 8px;border-radius:7px;border:1.4px solid var(--gc);color:var(--ink);white-space:nowrap;transition:opacity .12s,transform .1s,box-shadow .12s;}
+  .chip.req{background:color-mix(in srgb,var(--gc) 17%,var(--panel));}
+  .chip.pick{background:transparent;border-style:dashed;color:var(--ink-soft);}
+  .chip .sel{font-size:9px;opacity:.7;margin-left:3px;}
+  .chip.hasunit{cursor:pointer;}
+  .chip.hasunit:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(20,30,60,.16);}
+  .chip.hasunit::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gc);margin-right:5px;vertical-align:middle;}
+  .cell.empty::after{content:"·";color:var(--ink-faint);opacity:.4;}
+
+  .hidden{display:none !important;}
+  .schoolOnly .chip.pick{display:none;}
+
+  .legend{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:10px 22px;background:var(--panel);border-top:1px solid var(--line-soft);font-size:11.5px;color:var(--ink-soft);}
+  .legend .it{display:inline-flex;align-items:center;gap:7px;}
+  .legend .mini{width:26px;height:16px;border-radius:5px;border:1.4px solid var(--ink-soft);}
+  .legend .mini.req{background:color-mix(in srgb,var(--ink-soft) 17%,var(--panel));}
+  .legend .mini.pick{border-style:dashed;}
+  .legend .note{color:var(--ink-faint);}
+
+  /* ---------- modal ---------- */
+  .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(10,15,30,.5);backdrop-filter:blur(3px);}
+  .modal.show{display:flex;animation:fade .18s ease;}
+  @keyframes fade{from{opacity:0;}}
+  .mbox{width:min(1040px,94vw);height:min(660px,90vh);background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.35);display:flex;flex-direction:column;overflow:hidden;animation:rise .2s ease;}
+  @keyframes rise{from{transform:translateY(10px);opacity:.6;}}
+  .mhead{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line-soft);}
+  .mhead .tag{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff;background:var(--mc,var(--accent));}
+  .mhead h2{font-size:16px;font-weight:800;margin:0;}
+  .mhead .desc{font-size:12px;color:var(--ink-faint);margin-left:2px;}
+  .mhead .x{margin-left:auto;font:inherit;font-size:20px;line-height:1;border:none;background:var(--panel-2);color:var(--ink-soft);width:32px;height:32px;border-radius:9px;cursor:pointer;}
+  .mhead .x:hover{background:var(--line);}
+  .mstage{position:relative;flex:1;min-height:0;overflow:hidden;}
+  svg#unet{width:100%;height:100%;display:block;cursor:default;}
+  svg#unet.drag{cursor:grabbing;}
+  .mfoot{padding:9px 18px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--ink-soft);display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+  .mfoot .sel{color:var(--ink);font-weight:650;}
+  .mfoot .k{color:var(--accent);font-weight:700;}
+  .mfoot .reset{margin-left:auto;font:inherit;font-size:11.5px;padding:4px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink-soft);cursor:pointer;}
+
+  .ulink{fill:none;stroke:var(--line);stroke-width:1.7;opacity:.6;transition:opacity .3s,stroke .3s;}
+  .ulink.on{stroke:var(--accent);opacity:1;stroke-width:2.4;}
+  .ulink.off{opacity:.06;}
+  #uarrow path{fill:var(--line);} #uarrowOn path{fill:var(--accent);}
+  .unode{cursor:pointer;}
+  .unode rect{stroke-width:1.7;transition:opacity .3s,stroke-width .2s;filter:drop-shadow(0 1px 2px rgba(15,22,45,.14));}
+  .unode .l1{font-size:12px;font-weight:650;fill:var(--ink);pointer-events:none;}
+  .unode .l2{font-size:9px;font-weight:600;pointer-events:none;}
+  .unode.off{opacity:.14;}
+  .unode.sel rect{stroke-width:3;}
+  .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink-faint);font-size:13.5px;padding:30px;line-height:1.6;}
+
+  @media (max-width:680px){ .sub{display:none;} }
+</style>
+</head>
+<body>
+
+
+<div class="app">
+  <header class="bar">
+    <h1>일반계 고등학교 교육과정 편성</h1>
+    <div class="sub">교과(세로) × 학년·학기(가로) · <b>공통수학1=고1 1학기, 공통수학2=고1 2학기</b> · 과목을 선택하면 관련 해당 과목과 연관된 과목들을 확인할 수 있습니다</div>
+  </header>
+  <div class="controls" id="controls"></div>
+  <div class="scroll"><div class="grid" id="grid"></div></div>
+  <div class="legend">
+    <span class="it"><span class="mini req"></span> 학교지정 (필수·전원 이수)</span>
+    <span class="it"><span class="mini pick"></span> 학생선택 (2·3학년 선택 pool)</span>
+    <span class="note">※ 색점(●)이 붙은 과목은 클릭 시 단원 네트워크로 연결됩니다.</span>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="mhead">
+      <span class="tag" id="mtag">교과</span>
+      <h2 id="mtitle">과목</h2>
+      <span class="desc" id="mdesc"></span>
+      <button class="x" id="mclose" aria-label="닫기">×</button>
+    </div>
+    <div class="mstage">
+      <svg id="unet" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="fallback hidden" id="fallback"></div>
+    </div>
+    <div class="mfoot">
+      <span id="mhint">단원을 클릭하면 <span class="k">선수학습 단원</span>만 남고 나머지는 흐려집니다.</span>
+      <button class="reset hidden" id="mreset">전체 보기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+  "use strict";
+  const svgNS="http://www.w3.org/2000/svg";
+
+  /* ===== 편성 데이터 (과목) ===== */
+  const RAW=`공통국어1;국어;학교지정;공통;1-1
+공통국어2;국어;학교지정;공통;1-2
+문학;국어;학교지정;일반;2-1
+화법과언어;국어;학교지정;일반;2-2
+독서와작문;국어;학교지정;일반;3-1
+공통수학1;수학;학교지정;공통;1-1
+공통수학2;수학;학교지정;공통;1-2
+대수;수학;학교지정;일반;2-1
+미적분Ⅰ;수학;학교지정;일반;2-2
+확률과통계;수학;학교지정;일반;3-1
+공통영어1;영어;학교지정;공통;1-1
+공통영어2;영어;학교지정;공통;1-2
+영어Ⅰ;영어;학교지정;일반;2-1
+영어Ⅱ;영어;학교지정;일반;2-2
+한국사1;한국사;학교지정;공통;1-1
+한국사2;한국사;학교지정;공통;1-2
+통합사회1;사회;학교지정;공통;1-1
+통합사회2;사회;학교지정;공통;1-2
+통합과학1;과학;학교지정;공통;1-1
+통합과학2;과학;학교지정;공통;1-2
+과학탐구실험1;과학;학교지정;공통;1-1
+과학탐구실험2;과학;학교지정;공통;1-2
+체육1;체육;학교지정;일반;1-1
+체육2;체육;학교지정;일반;1-2
+스포츠생활1;체육;학교지정;융합;2-1
+스포츠생활2;체육;학교지정;융합;2-2
+스포츠문화;체육;학교지정;진로;3-1
+스포츠과학;체육;학교지정;진로;3-2
+음악;예술;학교지정;일반;1-1,1-2
+미술;예술;학교지정;일반;1-1,1-2
+정보;정보;학교지정;일반;1-1,1-2
+인공지능수학;수학;학생선택;진로;2-1
+사회와문화;사회;학생선택;일반;2-1
+세계시민과지리;사회;학생선택;일반;2-1
+윤리와사상;사회;학생선택;진로;2-1
+세계사;사회;학생선택;일반;2-1
+물리학;과학;학생선택;일반;2-1
+화학;과학;학생선택;일반;2-1
+생명과학;과학;학생선택;일반;2-1
+지구과학;과학;학생선택;일반;2-1
+인공지능기초;정보;학생선택;진로;2-1
+일본어;제2외국어;학생선택;일반;2-1
+중국어;제2외국어;학생선택;일반;2-1
+음악연주와창작;예술;학생선택;진로;2-1
+미술창작;예술;학생선택;진로;2-1
+주제탐구독서;국어;학생선택;진로;2-2
+기하;수학;학생선택;진로;2-2
+경제수학;수학;학생선택;진로;2-2
+영미문학읽기;영어;학생선택;진로;2-2
+정치;사회;학생선택;진로;2-2
+경제;사회;학생선택;진로;2-2
+도시의미래탐구;사회;학생선택;진로;2-2
+현대사회와윤리;사회;학생선택;일반;2-2
+동아시아역사기행;사회;학생선택;진로;2-2
+역학과에너지;과학;학생선택;진로;2-2
+물질과에너지;과학;학생선택;진로;2-2
+세포와물질대사;과학;학생선택;진로;2-2
+지구시스템과학;과학;학생선택;진로;2-2
+데이터과학;정보;학생선택;진로;2-2
+일본어회화;제2외국어;학생선택;진로;2-2
+중국문화;제2외국어;학생선택;융합;2-2
+음악과미디어;예술;학생선택;진로;2-2
+미술과매체;예술;학생선택;진로;2-2
+문학과영상;국어;학생선택;진로;3-1
+미적분Ⅱ;수학;학생선택;진로;3-1
+영어독해와작문;영어;학생선택;일반;3-1
+영어발표와토론;영어;학생선택;진로;3-1
+법과사회;사회;학생선택;진로;3-1
+사회문제탐구;사회;학생선택;융합;3-1
+한국지리탐구;사회;학생선택;진로;3-1
+여행지리;사회;학생선택;융합;3-1
+인문학과윤리;사회;학생선택;진로;3-1
+역사로탐구하는현대세계;사회;학생선택;융합;3-1
+전자기와양자;과학;학생선택;진로;3-1
+화학반응의세계;과학;학생선택;진로;3-1
+생물의유전;과학;학생선택;진로;3-1
+행성우주과학;과학;학생선택;진로;3-1
+융합과학탐구;과학;학생선택;융합;3-1
+정보과학;정보;학생선택;진로;3-1
+심화일본어;제2외국어;학생선택;진로;3-1
+중국어회화;제2외국어;학생선택;진로;3-1
+운동과건강;체육;학생선택;진로;3-1
+음악감상과비평;예술;학생선택;진로;3-1
+미술감상과비평;예술;학생선택;진로;3-1
+보건;체육;학생선택;진로;3-1
+인간과경제활동;교양;학생선택;융합;3-1
+교육의이해;교양;학생선택;진로;3-1
+생태와환경;교양;학생선택;일반;3-1
+인간과철학;교양;학생선택;진로;3-1
+독서토론과글쓰기;국어;학생선택;융합;3-1
+매체의사소통;국어;학생선택;융합;3-2
+언어생활탐구;국어;학생선택;융합;3-2
+수학과문화;수학;학생선택;융합;3-2
+고급미적분;수학;학생선택;진로;3-2
+심화영어;영어;학생선택;진로;3-2
+미디어영어;영어;학생선택;융합;3-2
+기후변화와지속가능한세계;사회;학생선택;융합;3-2
+윤리문제탐구;사회;학생선택;융합;3-2
+금융과경제생활;사회;학생선택;융합;3-2
+역사로탐구하는현대세계;사회;학생선택;융합;3-2
+기후변화와환경생태;과학;학생선택;융합;3-2
+과학의역사와문화;과학;학생선택;융합;3-2
+고급물리학;과학;학생선택;진로;3-2
+고급화학;과학;학생선택;진로;3-2
+고급생명과학;과학;학생선택;진로;3-2
+소프트웨어와생활;정보;학생선택;융합;3-2
+일본문화;제2외국어;학생선택;융합;3-2
+심화중국어;제2외국어;학생선택;진로;3-2
+운동과건강;체육;학생선택;진로;3-2
+음악과문화;예술;학생선택;융합;3-2
+미술사;예술;학생선택;진로;3-2
+보건;체육;학생선택;진로;3-2
+인간과경제활동;교양;학생선택;융합;3-2
+교육의이해;교양;학생선택;진로;3-2
+생태와환경;교양;학생선택;일반;3-2
+논술;교양;학생선택;융합;3-2
+논리와사고;교양;학생선택;진로;3-2`;
+  const COURSES=RAW.trim().split("\n").map(l=>{const[n,g,sec,sel,s]=l.split(";");return{name:n,gyo:g,sec,sel,sems:s.split(",")};});
+
+  /* ===== 단원 데이터 (id;subj;course;label;prereqs) ===== */
+  const URAW=`p3;수학;중3;다항식 곱셈·인수분해;
+qe;수학;중3;이차방정식;
+qf;수학;중3;이차함수;
+sq;수학;중3;제곱근·실수;
+tb;수학;중3;삼각비;
+cs;수학;중3;원의 성질;
+py;수학;중3;피타고라스 정리;
+sd;수학;중3;대푯값·산포도;
+cn;수학;중3;경우의 수;
+se;수학;중3;연립방정식;
+m_pa;수학;공통수학1;다항식의 연산;p3
+m_cx;수학;공통수학1;복소수·이차방정식;qe,sq
+m_qq;수학;공통수학1;이차방정식과 이차함수;qf,qe
+m_ie;수학;공통수학1;여러 가지 부등식;m_qq
+m_pm;수학;공통수학1;순열과 조합;cn
+m_mx;수학;공통수학1;행렬;se
+m_co;수학;공통수학2;평면좌표·직선의 방정식;py
+m_ci;수학;공통수학2;원의 방정식;cs,py,m_cx
+m_lg;수학;공통수학2;집합과 명제;
+m_fn;수학;공통수학2;함수와 그래프;qf,sq,m_qq
+a_el;수학;대수;지수·로그함수;sq,m_fn
+a_tr;수학;대수;삼각함수;tb,m_fn
+a_sq;수학;대수;수열;m_fn
+c1_lim;수학;미적분Ⅰ;함수의 극한과 연속;m_fn,m_qq
+c1_dif;수학;미적분Ⅰ;다항함수의 미분법;c1_lim,m_qq
+c1_int;수학;미적분Ⅰ;다항함수의 적분법;c1_dif
+c2_sl;수학;미적분Ⅱ;수열의 극한;a_sq,c1_lim
+c2_df;수학;미적분Ⅱ;미분법(초월함수);a_el,a_tr,c1_dif
+c2_in;수학;미적분Ⅱ;적분법(초월함수);c1_int,c2_df
+pr_p;수학;확률과통계;확률;m_pm,cn
+pr_s;수학;확률과통계;통계;sd,pr_p
+g_cc;수학;기하;이차곡선;m_ci,m_co
+g_sp;수학;기하;공간도형·공간좌표;m_co
+g_ve;수학;기하;벡터;g_sp,a_tr
+lm;국어;문학;문학의 수용과 생산;k1_lt,k2_lt
+hl;국어;화법과언어;화법과 언어 탐구;k1_hw,k1_gr
+dw;국어;독서와작문;독서와 작문;k1_rd,k1_wr
+eng1;영어;영어Ⅰ;영어 의사소통 심화;e1_ls,e1_rd
+eng2;영어;영어Ⅱ;영어 의사소통 확장;eng1,e1_wr
+s_mo;과학;중3;운동과 에너지;
+s_el;과학;중3;전기와 자기;
+s_ch;과학;중3;화학 반응;
+s_ge;과학;중3;생식과 유전;
+s_ec;과학;중3;생태계;
+s_ea;과학;중3;태양계·지구;
+i1_mr;과학;통합과학1;물질과 규칙성;s_ch
+i1_ss;과학;통합과학1;시스템과 상호작용;s_mo,s_el
+i2_cd;과학;통합과학2;변화와 다양성;s_ch,s_ge
+i2_ee;과학;통합과학2;환경과 에너지;s_ec,s_ea
+p_me;과학;물리학;역학과 에너지;i1_ss
+p_em;과학;물리학;전자기;i1_ss
+c_st;과학;화학;물질의 구조;i1_mr
+c_rx;과학;화학;화학 반응의 이해;i1_mr,i2_cd
+b_cl;과학;생명과학;생명 시스템(세포);i1_ss
+b_gn;과학;생명과학;유전;i2_cd
+e_sy;과학;지구과학;지구 시스템;i2_ee
+e_as;과학;지구과학;천체;s_ea
+k_hw;국어;중3;화법(듣기·말하기);
+k_rd;국어;중3;읽기;
+k_wr;국어;중3;쓰기;
+k_gr;국어;중3;문법;
+k_lt;국어;중3;문학;
+k_md;국어;중3;매체;
+k1_hw;국어;공통국어1;화법;k_hw
+k1_rd;국어;공통국어1;독서;k_rd
+k1_wr;국어;공통국어1;작문;k_wr
+k1_gr;국어;공통국어1;언어(문법);k_gr
+k1_lt;국어;공통국어1;문학;k_lt
+k1_md;국어;공통국어1;매체;k_md
+k2_hw;국어;공통국어2;화법;k1_hw
+k2_rd;국어;공통국어2;독서;k1_rd
+k2_wr;국어;공통국어2;작문;k1_wr
+k2_gr;국어;공통국어2;언어(문법);k1_gr
+k2_lt;국어;공통국어2;문학;k1_lt
+k2_md;국어;공통국어2;매체;k1_md
+e_ls;영어;중3;듣기·말하기;
+e_rd;영어;중3;읽기;
+e_wr;영어;중3;쓰기;
+e_lg;영어;중3;어휘·언어형식;
+e1_ls;영어;공통영어1;듣기·말하기;e_ls
+e1_rd;영어;공통영어1;읽기;e_rd
+e1_wr;영어;공통영어1;쓰기;e_wr
+e1_lg;영어;공통영어1;언어형식;e_lg
+e2_ls;영어;공통영어2;듣기·말하기;e1_ls
+e2_rd;영어;공통영어2;읽기;e1_rd
+e2_wr;영어;공통영어2;쓰기;e1_wr
+e2_lg;영어;공통영어2;언어형식;e1_lg
+so_ge;사회;중3;지리;
+so_po;사회;중3;정치·법;
+so_ec;사회;중3;경제;
+so_cu;사회;중3;사회·문화;
+t1_a;사회;통합사회1;자연환경과 인간;so_ge
+t1_b;사회;통합사회1;문화와 다양성;so_cu
+t2_a;사회;통합사회2;정의와 사회 불평등;so_po
+t2_b;사회;통합사회2;시장경제와 지속가능성;so_ec
+h_pre;한국사;중3;전근대사;
+h_mod;한국사;중3;근현대사;
+hk1;한국사;한국사1;전근대 한국사;h_pre
+hk2;한국사;한국사2;근현대 한국사;h_mod,hk1`;
+
+  const UNITS=new Map();
+  URAW.trim().split("\n").forEach(l=>{
+    const [id,subj,course,label,pre]=l.split(";");
+    UNITS.set(id,{id,subj,course,label,pre:pre?pre.split(","):[]});
+  });
+  const courseHasUnits=new Set([...UNITS.values()].map(u=>u.course));
+
+  const STAGE={"중3":0,"공통수학1":1,"공통수학2":2,"대수":3,"미적분Ⅰ":3,"확률과통계":3,"미적분Ⅱ":4,"기하":4,
+    "공통국어1":1,"공통국어2":2,"문학":3,"화법과언어":3,"독서와작문":4,
+    "공통영어1":1,"공통영어2":2,"영어Ⅰ":3,"영어Ⅱ":3,
+    "통합사회1":1,"통합사회2":2,"통합과학1":1,"통합과학2":2,
+    "물리학":3,"화학":3,"생명과학":3,"지구과학":3,"한국사1":1,"한국사2":2};
+  const stageOf=c=>STAGE[c]??3;
+  const STAGE_LABEL=["중3","고1","고1","고2·일반","고3·진로"];
+
+  /* ===== 편성표 그리드 ===== */
+  const GYO_ORDER=["국어","수학","영어","사회","한국사","과학","정보","체육","예술","제2외국어","교양"];
+  const MAIN=new Set(["국어","수학","영어","사회","한국사","과학"]);
+  const SEMS=[["1-1","고1","1학기","g1"],["1-2","고1","2학기","g1"],["2-1","고2","1학기","g2"],["2-2","고2","2학기","g2"],["3-1","고3","1학기","g3"],["3-2","고3","2학기","g3"]];
+  const grid=document.getElementById("grid");
+
+  function buildGrid(){
+    grid.innerHTML="";
+    const corner=document.createElement("div"); corner.className="corner cell"; grid.appendChild(corner);
+    for(const [k,g,s,gc] of SEMS){ const h=document.createElement("div"); h.className="hcell "+gc; h.innerHTML=`<div class="g">${g}</div><div class="s">${s}</div>`; grid.appendChild(h); }
+    for(const gyo of GYO_ORDER){
+      const lab=document.createElement("div"); lab.className="rowlab"; lab.dataset.gyo=gyo;
+      lab.style.setProperty("--gc",`var(--${gyo})`); lab.innerHTML=`<span class="bar"></span>${gyo}`; grid.appendChild(lab);
+      for(const [key] of SEMS){
+        const cell=document.createElement("div"); cell.className="cell"; cell.dataset.gyo=gyo;
+        const list=COURSES.filter(c=>c.gyo===gyo && c.sems.includes(key)).sort((a,b)=>a.sec===b.sec?0:a.sec==="학교지정"?-1:1);
+        for(const c of list){
+          const chip=document.createElement("div");
+          const has=courseHasUnits.has(c.name);
+          chip.className="chip "+(c.sec==="학교지정"?"req":"pick")+(has?" hasunit":"");
+          chip.style.setProperty("--gc",`var(--${gyo})`);
+          chip.innerHTML=`${c.name}<span class="sel">${c.sel}</span>`;
+          chip.title = has?`${c.name} · 클릭하면 단원 네트워크`:`${c.name} · ${gyo} · ${c.sec}`;
+          if(has) chip.addEventListener("click",()=>openModal(c.name,gyo));
+          cell.appendChild(chip);
+        }
+        if(!list.length) cell.classList.add("empty");
+        grid.appendChild(cell);
+      }
+    }
+  }
+
+  let filter="all";
+  function applyFilter(){
+    const set=filter==="all"?null:filter==="main"?MAIN:new Set([filter]);
+    for(const el of grid.querySelectorAll("[data-gyo]")) el.classList.toggle("hidden",set&&!set.has(el.dataset.gyo));
+  }
+  const controls=document.getElementById("controls");
+  function buildControls(){
+    controls.innerHTML="";
+    const add=(key,label,plain,cvar)=>{const b=document.createElement("button");b.className="chipbtn"+(plain?" plain":"");if(cvar)b.style.setProperty("--c",cvar);b.setAttribute("aria-pressed",filter===key);b.innerHTML=(cvar?`<span class="dot"></span>`:"")+label;b.onclick=()=>{filter=key;buildControls();applyFilter();};controls.appendChild(b);};
+    add("all","전체",true); add("main","주요 6교과",true);
+    for(const g of GYO_ORDER) add(g,g,false,`var(--${g})`);
+    const t=document.createElement("label");t.className="toggle";t.innerHTML=`<input type="checkbox"> 학교지정(필수)만 보기`;controls.appendChild(t);
+    t.querySelector("input").onchange=e=>document.querySelector(".scroll").classList.toggle("schoolOnly",e.target.checked);
+  }
+
+  /* ===== 단원 네트워크 모달 ===== */
+  const modal=document.getElementById("modal"), unet=document.getElementById("unet");
+  const mstage=unet.parentElement, fallback=document.getElementById("fallback");
+  const meas=document.createElement("canvas").getContext("2d");
+  let sim=null, Wu=980, Hu=520, uNodes=[], uLinks=[], selId=null, dragN=null, rafId=0, moved=false;
+
+  const defs=document.createElementNS(svgNS,"defs");
+  function um(id){const m=document.createElementNS(svgNS,"marker");m.id=id;m.setAttribute("viewBox","0 0 10 10");m.setAttribute("refX","9");m.setAttribute("refY","5");m.setAttribute("markerWidth","6.5");m.setAttribute("markerHeight","6.5");m.setAttribute("orient","auto-start-reverse");const p=document.createElementNS(svgNS,"path");p.setAttribute("d","M0,1 L9,5 L0,9 Z");m.appendChild(p);defs.appendChild(m);}
+  um("uarrow"); um("uarrowOn");
+  const uLinkG=document.createElementNS(svgNS,"g"), uNodeG=document.createElementNS(svgNS,"g");
+  unet.append(defs,uLinkG,uNodeG);
+
+  function ancestorsOf(id){ const s=new Set(); const st=[id]; while(st.length){const c=st.pop(); for(const p of (UNITS.get(c)?.pre||[])){ if(!s.has(p)){s.add(p);st.push(p);} }} s.add(id); return s; }
+
+  function openModal(course,gyo){
+    document.getElementById("mtitle").textContent=course;
+    const tag=document.getElementById("mtag"); tag.textContent=gyo; tag.style.setProperty("--mc",`var(--${gyo})`);
+    modal.classList.add("show");
+    // gather units of course + all transitive prereqs
+    const own=[...UNITS.values()].filter(u=>u.course===course);
+    if(!own.length){ showFallback(course); return; }
+    fallback.classList.add("hidden"); unet.style.display="block";
+    const vis=new Set();
+    own.forEach(u=>ancestorsOf(u.id).forEach(x=>vis.add(x)));
+    uNodes=[...vis].map(id=>{const u=UNITS.get(id);const w=Math.max(74,Math.ceil(measW(u.label))+22);return{...u,own:u.course===course,w,h:32,stage:stageOf(u.course),x:0,y:0,vx:0,vy:0};});
+    const idset=new Set(uNodes.map(n=>n.id));
+    uLinks=[];
+    uNodes.forEach(n=>n.pre.forEach(p=>{ if(idset.has(p)) uLinks.push({s:p,t:n.id}); }));
+    document.getElementById("mdesc").textContent=`단원 ${own.length}개 · 선수학습 포함 ${uNodes.length}개 노드`;
+    selId=null; document.getElementById("mreset").classList.add("hidden");
+    document.getElementById("mhint").innerHTML=`단원을 클릭하면 <span class="k">선수학습 단원</span>만 남고 나머지는 흐려집니다.`;
+    layoutSeed(); buildUnet(); startSim();
+  }
+  function measW(t){ meas.font="650 12px 'Malgun Gothic',system-ui,sans-serif"; return meas.measureText(t).width; }
+  function showFallback(course){ unet.style.display="none"; fallback.classList.remove("hidden"); fallback.innerHTML=`<div><b style="color:var(--ink)">${course}</b> 의 단원 네트워크 데이터는 아직 준비되지 않았습니다.<br>현재는 <b style="color:var(--ink)">수학 전 과목</b>과 <b style="color:var(--ink)">주요 교과의 공통·핵심 과목</b>부터 지원합니다.</div>`; }
+
+  function sMap(){ const maxS=Math.max(...uNodes.map(n=>n.stage),1); return s=> 90 + (Wu-180)*(maxS?s/maxS:0); }
+  function layoutSeed(){
+    const sx=sMap();
+    uNodes.forEach((n,i)=>{ n.x=sx(n.stage)+(Math.random()-0.5)*30; n.y=Hu/2+(Math.random()-0.5)*Hu*0.7+((i%5)-2)*18; n.vx=0;n.vy=0; });
+  }
+  function startSim(){ cancelAnimationFrame(rafId); let alpha=1;
+    const sx=sMap();
+    const tick=()=>{
+      if(alpha>0.004){
+        for(let i=0;i<uNodes.length;i++){const a=uNodes[i];
+          for(let j=i+1;j<uNodes.length;j++){const b=uNodes[j];let dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy||.01,d=Math.sqrt(d2),f=2600*alpha/d2;const ux=dx/d,uy=dy/d;a.vx+=ux*f;a.vy+=uy*f;b.vx-=ux*f;b.vy-=uy*f;
+            if(Math.abs(dx)<(a.w+b.w)/2&&Math.abs(dy)<44){const p=(44-Math.abs(dy))*.04*(dy>=0?1:-1);a.vy+=p;b.vy-=p;}}}
+        for(const l of uLinks){const a=nById(l.s),b=nById(l.t);let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,f=(d-125)*.02*alpha,ux=dx/d,uy=dy/d;a.vx+=ux*f;a.vy+=uy*f;b.vx-=ux*f;b.vy-=uy*f;}
+        for(const n of uNodes){ if(n===dragN)continue; n.vx+=(sx(n.stage)-n.x)*.09*alpha; n.vy+=(Hu/2-n.y)*.012*alpha; n.vx*=.82;n.vy*=.82;n.x+=n.vx;n.y+=n.vy;
+          n.x=Math.max(n.w/2+8,Math.min(Wu-n.w/2-8,n.x)); n.y=Math.max(46,Math.min(Hu-24,n.y)); }
+        alpha*=.986;
+      }
+      renderUnet(); rafId=requestAnimationFrame(tick);
+    }; tick();
+  }
+  const _n=new Map(); function nById(id){return _n.get(id);}
+
+  const uLinkEls=new Map(), uNodeEls=new Map();
+  function buildUnet(){
+    unet.setAttribute("viewBox",`0 0 ${Wu} ${Hu}`);
+    uLinkG.textContent=""; uNodeG.textContent=""; uLinkEls.clear(); uNodeEls.clear(); _n.clear();
+    uNodes.forEach(n=>_n.set(n.id,n));
+    // stage guide labels
+    for(const l of uLinks){ const p=document.createElementNS(svgNS,"path"); p.setAttribute("class","ulink"); p.setAttribute("marker-end","url(#uarrow)"); uLinkG.appendChild(p); uLinkEls.set(l,p); }
+    for(const n of uNodes){
+      const col=`var(--${n.subj})`;
+      const g=document.createElementNS(svgNS,"g"); g.setAttribute("class","unode"+(n.own?" own":""));
+      const r=document.createElementNS(svgNS,"rect"); r.setAttribute("width",n.w);r.setAttribute("height",n.h);r.setAttribute("x",-n.w/2);r.setAttribute("y",-n.h/2);r.setAttribute("rx",9);
+      r.setAttribute("fill",`color-mix(in srgb, ${col} ${n.own?22:11}%, var(--panel))`); r.setAttribute("stroke",col);
+      const t1=document.createElementNS(svgNS,"text");t1.setAttribute("class","l1");t1.setAttribute("text-anchor","middle");t1.setAttribute("y",-1.5);t1.textContent=n.label;
+      const t2=document.createElementNS(svgNS,"text");t2.setAttribute("class","l2");t2.setAttribute("text-anchor","middle");t2.setAttribute("y",11);t2.setAttribute("fill",col);t2.textContent=n.course;
+      g.append(r,t1,t2); uNodeG.appendChild(g); uNodeEls.set(n,g);
+      g.addEventListener("pointerdown",e=>startDrag(e,n));
+    }
+    applySel();
+  }
+  function upath(l){const a=nById(l.s),b=nById(l.t);const dx=b.x-a.x;const sx=a.x+(dx>=0?a.w*0.28:-a.w*0.28),tx=b.x-(dx>=0?b.w/2+8:-(b.w/2+8));const mx=(sx+tx)/2;return `M${sx.toFixed(1)},${a.y.toFixed(1)} C${mx.toFixed(1)},${a.y.toFixed(1)} ${mx.toFixed(1)},${b.y.toFixed(1)} ${tx.toFixed(1)},${b.y.toFixed(1)}`;}
+  function renderUnet(){ for(const[l,el]of uLinkEls)el.setAttribute("d",upath(l)); for(const[n,el]of uNodeEls)el.setAttribute("transform",`translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`); }
+
+  function applySel(){
+    const keep = selId? ancestorsOf(selId) : null;
+    for(const[n,el]of uNodeEls){ el.classList.toggle("off", keep&&!keep.has(n.id)); el.classList.toggle("sel", n.id===selId); }
+    for(const[l,el]of uLinkEls){ const on = keep&&keep.has(l.s)&&keep.has(l.t); el.classList.toggle("on",!!on); el.classList.toggle("off", keep&&!on); el.setAttribute("marker-end", on?"url(#uarrowOn)":"url(#uarrow)"); }
+    const reset=document.getElementById("mreset"); reset.classList.toggle("hidden",!selId);
+    if(selId){ const u=UNITS.get(selId); const pre=u.pre.map(p=>UNITS.get(p)?.label).filter(Boolean);
+      document.getElementById("mhint").innerHTML=`<span class="sel">${u.label}</span> 의 <span class="k">직접 선수학습</span>: ${pre.length?pre.join(", "):"없음 (출발 단원)"}`; }
+  }
+  function selectUnit(id){ selId = (selId===id?null:id); applySel(); }
+
+  // drag / click
+  function toLocal(e){const r=unet.getBoundingClientRect();const sc=Math.min(r.width/Wu,r.height/Hu);const ox=(r.width-Wu*sc)/2,oy=(r.height-Hu*sc)/2;return{x:(e.clientX-r.left-ox)/sc,y:(e.clientY-r.top-oy)/sc};}
+  function startDrag(e,n){ e.preventDefault(); dragN=n; moved=false; unet.classList.add("drag"); unet.setPointerCapture(e.pointerId); }
+  unet.addEventListener("pointermove",e=>{ if(dragN){const p=toLocal(e);if(Math.abs(p.x-dragN.x)+Math.abs(p.y-dragN.y)>3)moved=true;dragN.x=p.x;dragN.y=p.y;dragN.vx=0;dragN.vy=0;} });
+  unet.addEventListener("pointerup",e=>{ if(dragN){ if(!moved) selectUnit(dragN.id); dragN=null; unet.classList.remove("drag"); } });
+  unet.addEventListener("pointerdown",e=>{ if(e.target===unet||e.target.tagName==="svg"){ if(selId){selId=null;applySel();} } });
+
+  function closeModal(){ modal.classList.remove("show"); cancelAnimationFrame(rafId); }
+  document.getElementById("mclose").onclick=closeModal;
+  document.getElementById("mreset").onclick=()=>{selId=null;applySel();};
+  modal.addEventListener("click",e=>{ if(e.target===modal) closeModal(); });
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&modal.classList.contains("show")) closeModal(); });
+
+  buildGrid(); buildControls(); applyFilter();
+})();
+</script>
+
+</body>
+</html>

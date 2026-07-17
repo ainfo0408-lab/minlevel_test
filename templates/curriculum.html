@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}교육과정 지도 · 수학 진단 시스템{% endblock %}
+
+{% block nav %}
+{% if role == 'teacher' %}
+<a class="nav-link" href="/dashboard">학급 대시보드</a>
+<a class="nav-link" href="/remedial">보충자료 배부</a>
+<a class="nav-link" href="/admin/accounts">학생 계정</a>
+<a class="nav-link" href="/curriculum">교육과정 지도</a>
+{% elif role == 'student' %}
+<a class="nav-link" href="/dashboard">내 대시보드</a>
+<a class="nav-link" href="/remedial">맞춤 보충 자료</a>
+<a class="nav-link" href="/curriculum">교육과정 지도</a>
+{% else %}
+<a class="nav-link" href="/admin/accounts">계정 관리</a>
+<a class="nav-link" href="/curriculum">교육과정 지도</a>
+{% endif %}
+{% endblock %}
+
+{% block head %}
+<style>
+  main.container { max-width: none; margin: 0; padding: 0; }
+  .cur-frame { display: block; width: 100%; height: calc(100vh - 61px); border: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<iframe class="cur-frame" src="{{ url_for('static', filename='curriculum.html') }}"
+        title="일반계 고등학교 교육과정 편성 지도"></iframe>
+{% endblock %}

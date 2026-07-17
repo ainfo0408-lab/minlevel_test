@@ -1,0 +1,18 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Databases
+mathdiag.db
+
+# Secrets & Firebase credentials
+serviceAccountKey.json
+# If you want to keep web config private, uncomment the line below:
+# firebase_web_config.json
+
+# IDE / Editor configuration
+.claude/
+.gemini/
+.vscode/
+.idea/
